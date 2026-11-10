@@ -1,0 +1,22 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+export interface BookModel {
+  _id?: string;
+  title: string;
+  isbn: string;
+  authorId: string;
+  year?: number;
+  available?: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class BookApi {
+  private http = inject(HttpClient);
+  private url = 'https://api-biblioteca-ft74.onrender.com/api/v1/books';
+
+  getAll(): Observable<BookModel[]> {
+    return this.http.get<BookModel[]>(this.url);
+  }
+}
