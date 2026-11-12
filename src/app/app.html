@@ -1,11 +1,200 @@
-<h1>Biblioteca</h1>
+<header class="hero">
+  <svg class="waves" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 140 C 200 60, 350 220, 600 130 S 1000 40, 1200 120" />
+    <path d="M0 160 C 220 80, 380 230, 620 150 S 1020 60, 1200 140" />
+    <path d="M0 180 C 240 100, 400 240, 640 170 S 1040 80, 1200 160" />
+  </svg>
+  <button class="theme" type="button" (click)="toggleTheme()" [attr.aria-label]="dark() ? 'Activar modo claro' : 'Activar modo oscuro'">
+    {{ dark() ? '☀' : '☾' }}
+  </button>
+  <p class="kicker">Colección personal</p>
+  <h1>Biblioteca <em>viva</em></h1>
+  <p class="lead">
+    {{ books().length }} libros · {{ authors().length }} autores. Toca una portada para abrir el libro.
+  </p>
+</header>
 
-@if (error()) {
-  <p>{{ error() }}</p>
+<main>
+  @if (loading()) {
+    <p class="state">Despertando la biblioteca… la primera visita puede tardar un minuto.</p>
+  } @else if (error()) {
+    <p class="state">{{ error() }}</p>
+  } @else {
+    @if (featured(); as f) {
+      <section class="featured" aria-label="Libro destacado">
+        <button
+          class="book"
+          type="button"
+          [class.off]="f.available === false"
+          [style.--c]="colorOf(f)"
+          [attr.data-p]="patternOf(f)"
+          [attr.aria-label]="'Abrir ' + f.title"
+          (click)="openBook(f)"
+          (mousemove)="tilt($event)"
+          (mouseleave)="untilt($event)"
+        >
+          <span class="art"></span>
+          <span class="initial">{{ f.title.charAt(0).toUpperCase() }}</span>
+          <span class="title">{{ f.title }}</span>
+          <span class="by">{{ authorName()(f.authorId) }}</span>
+        </button>
+        <div class="finfo">
+          <p class="tag">Último agregado</p>
+          <h2>{{ f.title }}</h2>
+          <p class="fby">{{ authorName()(f.authorId) }}@if (f.year) { · {{ f.year }} }</p>
+          <p class="fmeta">
+            ISBN {{ f.isbn }} ·
+            <span [class.ok]="f.available !== false">{{ f.available === false ? 'Prestado' : 'Disponible' }}</span>
+          </p>
+          <button class="cta" type="button" (click)="openBook(f)">Abrir libro</button>
+        </div>
+      </section>
+    }
+
+    <section id="coleccion" aria-label="Colección">
+      <div class="head">
+        <h2 class="sec">Colección</h2>
+        @if (filterAuthor()) {
+          <button class="chip" type="button" (click)="clearFilter()">{{ filterName() }} ✕</button>
+        }
+        <div class="arrows">
+          <button type="button" (click)="scrollRow(row, -1)" aria-label="Anterior">‹</button>
+          <button type="button" (click)="scrollRow(row, 1)" aria-label="Siguiente">›</button>
+        </div>
+      </div>
+      <div class="row" #row>
+        @for (b of visibleBooks(); track b._id) {
+          <button
+            class="book"
+            type="button"
+            [class.off]="b.available === false"
+            [style.--c]="colorOf(b)"
+            [attr.data-p]="patternOf(b)"
+            [attr.aria-label]="'Abrir ' + b.title"
+            (click)="openBook(b)"
+            (mousemove)="tilt($event)"
+            (mouseleave)="untilt($event)"
+          >
+            <span class="art"></span>
+            <span class="initial">{{ b.title.charAt(0).toUpperCase() }}</span>
+            @if (b.available === false) {
+              <span class="badge">Prestado</span>
+            }
+            <span class="title">{{ b.title }}</span>
+            <span class="by">{{ authorName()(b.authorId) }}</span>
+          </button>
+        } @empty {
+          <p class="state">
+            {{ filterAuthor() ? 'Este autor aún no tiene libros.' : 'Aún no hay libros. Usa el botón + para agregar el primero.' }}
+          </p>
+        }
+      </div>
+    </section>
+
+    <section class="authors" aria-label="Autores">
+      <h2 class="sec">Autores</h2>
+      <div class="auth-grid">
+        @for (a of authorCards(); track a._id) {
+          <button
+            class="auth"
+            type="button"
+            [class.active]="filterAuthor() === a._id"
+            [attr.aria-pressed]="filterAuthor() === a._id"
+            (click)="filterBy(a._id)"
+          >
+            <span class="avatar" [style.--c]="a.color">{{ initials(a.name) }}</span>
+            <span class="aname">{{ a.name }}</span>
+            <span class="ameta">{{ a.nationality || 'Sin nacionalidad' }}</span>
+            <span class="acount">{{ a.count }} {{ a.count === 1 ? 'libro' : 'libros' }}</span>
+          </button>
+        } @empty {
+          <p class="state">Aún no hay autores. Usa el botón + para agregar el primero.</p>
+        }
+      </div>
+    </section>
+  }
+</main>
+
+@if (selected(); as b) {
+  <div class="overlay" (click)="closeBook()">
+    <article class="openbook" role="dialog" aria-modal="true" [attr.aria-label]="b.title" (click)="$event.stopPropagation()">
+      <button class="x" type="button" (click)="closeBook()" aria-label="Cerrar">×</button>
+
+      <section class="page left" [style.--c]="colorOf(b)" [attr.data-p]="patternOf(b)">
+        <span class="art"></span>
+        <span class="initial">{{ b.title.charAt(0).toUpperCase() }}</span>
+        <h2>{{ b.title }}</h2>
+        <p>{{ authorName()(b.authorId) }}</p>
+      </section>
+
+      <section class="page right">
+        <h3>Sobre este libro</h3>
+        <dl>
+          <dt>Autor</dt>
+          <dd>{{ authorName()(b.authorId) }}</dd>
+          @if (authorOf(b.authorId)?.nationality) {
+            <dt>Nacionalidad</dt>
+            <dd>{{ authorOf(b.authorId)?.nationality }}</dd>
+          }
+          @if (authorOf(b.authorId)?.birthYear) {
+            <dt>Nació en</dt>
+            <dd>{{ authorOf(b.authorId)?.birthYear }}</dd>
+          }
+          @if (b.year) {
+            <dt>Publicado</dt>
+            <dd>{{ b.year }}</dd>
+          }
+          <dt>ISBN</dt>
+          <dd>{{ b.isbn }}</dd>
+          <dt>Estado</dt>
+          <dd [class.ok]="b.available !== false">{{ b.available === false ? 'Prestado' : 'Disponible' }}</dd>
+        </dl>
+      </section>
+    </article>
+  </div>
 }
 
-@for (book of books(); track book._id) {
-  <p>{{ book.title }} (ISBN {{ book.isbn }})</p>
-} @empty {
-  <p>No hay libros todavía.</p>
+<div class="fab" [class.open]="menuOpen()">
+  <button class="mini" type="button" (click)="open('author')">Autor</button>
+  <button class="mini" type="button" (click)="open('book')">Libro</button>
+  <button class="main" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Agregar" [attr.aria-expanded]="menuOpen()">+</button>
+</div>
+
+@if (panel()) {
+  <div class="backdrop" (click)="close()"></div>
+  <aside class="sheet" role="dialog" aria-modal="true">
+    @if (panel() === 'book') {
+      <h2>Nuevo libro</h2>
+      @if (!authors().length) {
+        <p class="hint">Primero agrega un autor.</p>
+      }
+      <form (submit)="saveBook($event)">
+        <label>Título <input name="title" required /></label>
+        <label>ISBN <input name="isbn" required /></label>
+        <label>
+          Autor
+          <select name="authorId" required>
+            <option value="" disabled selected>Elige un autor</option>
+            @for (a of authors(); track a._id) {
+              <option [value]="a._id">{{ a.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Año de publicación <input name="year" type="number" /></label>
+        <button type="submit" [disabled]="saving() || !authors().length">Guardar libro</button>
+      </form>
+    } @else {
+      <h2>Nuevo autor</h2>
+      <form (submit)="saveAuthor($event)">
+        <label>Nombre <input name="name" required /></label>
+        <label>Nacionalidad <input name="nationality" /></label>
+        <label>Año de nacimiento <input name="birthYear" type="number" /></label>
+        <button type="submit" [disabled]="saving()">Guardar autor</button>
+      </form>
+    }
+    @if (formError()) {
+      <p class="err">{{ formError() }}</p>
+    }
+    <button class="link" type="button" (click)="close()">Cancelar</button>
+  </aside>
 }

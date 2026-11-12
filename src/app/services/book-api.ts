@@ -19,4 +19,8 @@ export class BookApi {
   getAll(): Observable<BookModel[]> {
     return this.http.get<BookModel[]>(this.url);
   }
+
+  create(book: { title: string; isbn: string; authorId: string; year?: number }): Observable<BookModel> {
+    return this.http.post<BookModel>(this.url, book);
+  }
 }

@@ -1,1 +1,48 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  --page:
+    radial-gradient(circle at 8% 4%, rgba(167, 139, 250, .55), transparent 42%),
+    radial-gradient(circle at 94% 12%, rgba(103, 232, 249, .55), transparent 40%),
+    radial-gradient(circle at 70% 96%, rgba(251, 146, 182, .5), transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(253, 224, 71, .3), transparent 36%),
+    linear-gradient(180deg, #fbf7ff, #efe6ff);
+  --dots: radial-gradient(rgba(91, 33, 182, .16) 1px, transparent 1.5px);
+  --ink: #1e1b4b; --muted: #5b5880; --accent: #be185d;
+  --brand: #5b21b6; --on-brand: #ffffff;
+  --bg1: #ffffff; --surface: #fcfaff; --paper: #fff9ef;
+  --line: #d9cdf5; --wave: #8b5cf6; --ok: #0f766e;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page:
+    radial-gradient(circle at 12% 0%, rgba(124, 58, 237, .45), transparent 42%),
+    radial-gradient(circle at 92% 16%, rgba(34, 211, 238, .28), transparent 40%),
+    radial-gradient(circle at 60% 100%, rgba(244, 63, 94, .26), transparent 46%),
+    linear-gradient(180deg, #05060a, #0a0c16);
+  --dots: radial-gradient(rgba(34, 211, 238, .16) 1px, transparent 1.5px);
+  --ink: #eef2ff; --muted: #9aa6c7; --accent: #ff7eb6;
+  --brand: #22d3ee; --on-brand: #04121a;
+  --bg1: #0b0e18; --surface: #0e1224; --paper: #121730;
+  --line: #26305a; --wave: #22d3ee; --ok: #5eead4;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  transition: color .3s;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--dots) 0 0 / 26px 26px;
+  mask-image: linear-gradient(180deg, #000, transparent 75%);
+}
