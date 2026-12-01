@@ -149,9 +149,13 @@
           <dt>Estado</dt>
           <dd [class.ok]="b.available !== false">{{ b.available === false ? 'No disponible' : 'Disponible' }}</dd>
         </dl>
-        @if (b._id && b.available !== false) {
+        @if (b._id) {
           <div class="actions">
-            <button class="del" type="button" (click)="deleteBook(b._id)">Eliminar</button>
+            @if (b.available !== false) {
+              <button class="del" type="button" (click)="deleteBook(b._id)">Eliminar</button>
+            } @else {
+              <button class="cta" type="button" (click)="restoreBook(b._id)">Restaurar</button>
+            }
           </div>
         }
       </section>

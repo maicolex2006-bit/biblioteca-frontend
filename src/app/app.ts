@@ -177,6 +177,21 @@ export class App implements OnInit {
     });
   }
 
+    restoreBook(id: string) {
+    this.bookApi.setAvailable(id, true).subscribe({
+      next: () => {
+        this.books.update((list) =>
+          list.map((b) => (b._id === id ? { ...b, available: true } : b))
+        );
+        const current = this.selected();
+        if (current && current._id === id) {
+          this.selected.set({ ...current, available: true });
+        }
+      },
+      error: () => this.error.set('No se pudo restaurar el libro')
+    });
+  }
+
   authorOf(id: string) {
     return this.authors().find((a) => a._id === id);
   }
