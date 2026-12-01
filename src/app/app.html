@@ -149,11 +149,8 @@
           <dt>Estado</dt>
           <dd [class.ok]="b.available !== false">{{ b.available === false ? 'No disponible' : 'Disponible' }}</dd>
         </dl>
-        @if (b._id) {
+        @if (b._id && b.available !== false) {
           <div class="actions">
-            <button type="button" (click)="toggleAvailable(b)">
-              {{ b.available === false ? 'Marcar como disponible' : 'Marcar como no disponible' }}
-            </button>
             <button class="del" type="button" (click)="deleteBook(b._id)">Eliminar</button>
           </div>
         }

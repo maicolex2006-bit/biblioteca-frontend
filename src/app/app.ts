@@ -163,25 +163,17 @@ export class App implements OnInit {
   }
 
     deleteBook(id: string) {
-    this.bookApi.deleteBook(id).subscribe({
+    this.bookApi.setAvailable(id, false).subscribe({
       next: () => {
-        this.books.update((list) => list.filter((b) => b._id !== id));
-        this.closeBook();
+        this.books.update((list) =>
+          list.map((b) => (b._id === id ? { ...b, available: false } : b))
+        );
+        const current = this.selected();
+        if (current && current._id === id) {
+          this.selected.set({ ...current, available: false });
+        }
       },
       error: () => this.error.set('No se pudo eliminar el libro')
-    });
-  }
-
-  toggleAvailable(b: BookModel) {
-    if (!b._id) return;
-    const id = b._id;
-    const available = b.available === false;
-    this.bookApi.setAvailable(id, available).subscribe({
-      next: () => {
-        this.books.update((list) => list.map((x) => (x._id === id ? { ...x, available } : x)));
-        this.selected.set({ ...b, available });
-      },
-      error: () => this.error.set('No se pudo cambiar el estado del libro')
     });
   }
 
