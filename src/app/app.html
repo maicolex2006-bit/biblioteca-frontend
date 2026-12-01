@@ -44,7 +44,7 @@
           <p class="fby">{{ authorName()(f.authorId) }}@if (f.year) { · {{ f.year }} }</p>
           <p class="fmeta">
             ISBN {{ f.isbn }} ·
-            <span [class.ok]="f.available !== false">{{ f.available === false ? 'Prestado' : 'Disponible' }}</span>
+            <span [class.ok]="f.available !== false">{{ f.available === false ? 'No disponible' : 'Disponible' }}</span>
           </p>
           <button class="cta" type="button" (click)="openBook(f)">Abrir libro</button>
         </div>
@@ -78,7 +78,7 @@
             <span class="art"></span>
             <span class="initial">{{ b.title.charAt(0).toUpperCase() }}</span>
             @if (b.available === false) {
-              <span class="badge">Prestado</span>
+              <span class="badge">No disponible</span>
             }
             <span class="title">{{ b.title }}</span>
             <span class="by">{{ authorName()(b.authorId) }}</span>
@@ -147,8 +147,16 @@
           <dt>ISBN</dt>
           <dd>{{ b.isbn }}</dd>
           <dt>Estado</dt>
-          <dd [class.ok]="b.available !== false">{{ b.available === false ? 'Prestado' : 'Disponible' }}</dd>
+          <dd [class.ok]="b.available !== false">{{ b.available === false ? 'No disponible' : 'Disponible' }}</dd>
         </dl>
+        @if (b._id) {
+          <div class="actions">
+            <button type="button" (click)="toggleAvailable(b)">
+              {{ b.available === false ? 'Marcar como disponible' : 'Marcar como no disponible' }}
+            </button>
+            <button class="del" type="button" (click)="deleteBook(b._id)">Eliminar</button>
+          </div>
+        }
       </section>
     </article>
   </div>

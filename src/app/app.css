@@ -119,3 +119,26 @@ form button:disabled { opacity: .5; cursor: not-allowed; }
   * { transition: none !important; animation: none !important; }
   .book { transform: none !important; }
 } 
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.del {
+  border: 1px solid #b5483a;
+  background: transparent;
+  color: #b5483a;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.del:hover {
+  background: #b5483a;
+  color: #fff;
+}
+

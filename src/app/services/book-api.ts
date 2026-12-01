@@ -23,4 +23,12 @@ export class BookApi {
   create(book: { title: string; isbn: string; authorId: string; year?: number }): Observable<BookModel> {
     return this.http.post<BookModel>(this.url, book);
   }
+
+  deleteBook(idBook: string): Observable<object> {
+    return this.http.delete(`${this.url}/${idBook}`);
+  }
+
+  setAvailable(idBook: string, available: boolean): Observable<BookModel> {
+    return this.http.put<BookModel>(`${this.url}/${idBook}`, { available });
+  }
 }
